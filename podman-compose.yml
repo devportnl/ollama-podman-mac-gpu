@@ -1,0 +1,49 @@
+version: '3.8'
+
+networks:
+  ai-network:
+    name: ai-network
+    driver: bridge
+
+volumes:
+  ollama_storage:
+    name: ollama_storage
+  open-webui_data:
+    name: open-webui_data
+
+services:
+  ai-engine:
+    image: ollama-mac-gpu:latest
+    container_name: ai-engine
+    networks:
+      - ai-network
+    ports:
+      - "11434:11434"
+    privileged: true
+    device_requests:
+      - driver: vulkan
+        count: all
+    devices:
+      - "/dev/dri:/dev/dri"
+    ipc: host
+    security_opt:
+      - label=disable
+      - seccomp=unconfined
+    volumes:
+      - ollama_storage:/root/.ollama
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    networks:
+      - ai-network
+    ports:
+      - "3000:8080"
+    volumes:
+      - open-webui_data:/app/backend/data
+    environment:
+      - OLLAMA_BASE_URL=http://ai-engine:11434
+    depends_on:
+      - ai-engine
+    restart: unless-stopped
