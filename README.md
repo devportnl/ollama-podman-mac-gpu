@@ -6,6 +6,8 @@ Normally, containers on macOS are restricted to pure CPU inference. This configu
 
 ---
 
+---
+
 ## 🏗️ Hardware Architecture & Prereqs
 
 * **Host:** Apple Silicon Mac (Tested on M3 Pro, 36GB Unified Memory).
@@ -14,6 +16,7 @@ Normally, containers on macOS are restricted to pure CPU inference. This configu
 * **Base OS inside Container:** Fedora 41 ARM64 + `slp/mesa-krunkit` drivers.
 * **Ollama Version:** `v0.31.1` (Built from source to couple the Vulkan shared libraries).
 * **UI Interface:** Open WebUI (Main branch, connected via internal `ai-network`).
+* **Memory Service:** MCP Memory Service for context management.
 
 ---
 
@@ -68,7 +71,7 @@ make build
 
 Instead of fragile, multi-line command flags, the environment utilizes a declarative compose runtime. To map the GPU handshake with the host, the engine relies on container privileges, shared IPC memory blocks, and SELinux label overrides.
 
-Launch both **Ollama** and **Open WebUI** instantly with a single command:
+Launch both **Ollama**, **Open WebUI**, and **MCP Memory Service** instantly with a single command:
 ```bash
 make up
 ```
@@ -76,6 +79,7 @@ make up
 Once running:
 * **Ollama API** is exposed locally on port `11434`.
 * **Open WebUI Dashboard** is live and accessible on **`http://localhost:3000`**.
+* **MCP Memory Service** is available on **`http://localhost:3001`**.
 
 To cleanly stop the containers at the end of your session and shutdown the machine to preserve Mac battery life, simply run:
 ```bash
@@ -88,7 +92,7 @@ make down
 
 If you prefer navigating the stack visually inside the **Podman Desktop GUI** instead of using the terminal shell:
 
-1. **Containers / Pods Tab:** You will see your active `ai-engine` and `open-webui` services bundled neatly inside a compose architecture or standalone pods.
+1. **Containers / Pods Tab:** You will see your active `ai-engine`, `open-webui`, and `mcp-memory` services bundled neatly inside a compose architecture or standalone pods.
 2. **Logs Tab:** Click on the `ai-engine` container to inspect the execution pipeline. You can visually witness `library=Metal name=Vulkan0` claim the model layers.
 3. **Terminal Tab:** You can interactively log directly into the running instance to perform live system health checks without touching macOS Terminal.
 
@@ -144,10 +148,11 @@ llama3.2:latest    a80c4f17acd5    2.9 GB   100% GPU     131072
 * **Error: `group-add keep-groups option not supported in remote mode`**
   * *Cause:* Host is macOS, which lacks native Linux kernel matching layers.
   * *Fix:* Fixed by mapping fixed `video` (39) and `render` (107) system group configurations onto the user identity during compile-time inside the Dockerfile.
-* **Error: `llama-server binary not found`**
+* **Error: `llama-server binary notfound`**
   * *Cause:* Missing default architecture targets expected by Ollama's Go backend on startup.
   * *Fix:* Completely automated in this setup by compiling sequential presets (`--preset cpu` and `--preset vulkan`) into standard `/usr/lib/ollama` workspaces.
 
 ---
+
 ## 📄 License
 This configuration framework is provided as-is under the MIT License. Ollama, Open WebUI, and `llama.cpp` retain their respective upstream open-source licenses.

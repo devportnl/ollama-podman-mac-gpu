@@ -27,24 +27,24 @@ start: ## Start de Podman VM (Zonder containers direct op te spinnen)
 
 up: ## Lanceer de complete AI stack (Ollama + Open WebUI) via Compose
 	@echo "Starten van de AI-omgeving via Podman Compose..."
-	podman compose up -d
+	podman compose -f podman-compose.yml up -d
 	@echo "Succes! Open WebUI is bereikbaar op http://localhost:3000"
 
-stop: ## Stop de actieve containers zonder netwerken of data te wissen
-	@echo "Stoppen van AI containers..."
-	podman compose stop
-
-down: ## Breek de stack af en zet de VM uit (voor accubesparing op je Mac)
+stop: ## Breek de stack af en zet de VM uit (voor accubesparing op je Mac)
 	@echo "Afbreken van de AI netwerkomgeving..."
-	-podman compose down
+	-podman compose -f podman-compose.yml down
 	@echo "Stoppen van Podman machine..."
 	-podman machine stop
+
+down: ## Stop de actieve containers zonder netwerken of data te wissen
+	@echo "Stoppen van AI containers..."
+	podman compose -f podman-compose.yml stop
 
 status: ## Bekijk de status van de machine, pods en actieve containers
 	@echo "=== PODMAN MACHINE STATUS ==="
 	@podman machine list
 	@echo "\n=== ACTIEVE AI CONTAINERS ==="
-	@podman compose ps
+	@podman compose -f podman-compose.yml ps
 
 clean: ## Volledige harde reset: Verwijdert alle images, containers en de VM
 	@echo "⚠️ WAARSCHUWING: Dit wist alle opgeslagen modellen, chats en de VM!"
