@@ -33,9 +33,11 @@ services:
       # OPTIMISED FOR A 24GB PODMAN VM LIMIT:
     environment:
       - OLLAMA_CONTEXT_LENGTH=16384
-      - OLLAMA_KV_CACHE_TYPE=q8_0
+      - OLLAMA_KV_CACHE_TYPE=q4_0
       - OLLAMA_NUM_PARALLEL=1
-      - OLLAMA_NUM_THREAD=4
+      - OLLAMA_NUM_THREAD=6
+      - OLLAMA_MAX_LOADED_MODELS=3
+      - OLLAMA_KEEP_ALIVE=10m
     security_opt:
       - label=disable
       - seccomp=unconfined

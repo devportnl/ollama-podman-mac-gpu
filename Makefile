@@ -19,7 +19,7 @@ init: ## Initialiseer de Podman VM via Apple Hypervisor (libkrun)
 
 build: ## Bouw de custom GPU Ollama image met Mesa Krunkit & Vulkan drivers
 	@echo "Bouwen van de custom GPU-enabled Ollama image voor Apple Silicon..."
-	podman build -t $(IMAGE_NAME):latest .
+	podman build -f ai-engine/Dockerfile -t $(IMAGE_NAME):latest ai-engine
 
 start: ## Start de Podman VM (Zonder containers direct op te spinnen)
 	@echo "Starten van Podman machine..."

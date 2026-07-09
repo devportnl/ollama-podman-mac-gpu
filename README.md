@@ -81,9 +81,9 @@ Once running:
 * **Open WebUI Dashboard** is live and accessible on **`http://localhost:3000`**.
 * **MCP Memory Service** is available on **`http://localhost:3001`**.
 
-To cleanly stop the containers at the end of your session and shutdown the machine to preserve Mac battery life, simply run:
+To cleanly stop the containers at the end of your session and shut down the machine to preserve Mac battery life, simply run:
 ```bash
-make down
+make stop
 ```
 
 ---
